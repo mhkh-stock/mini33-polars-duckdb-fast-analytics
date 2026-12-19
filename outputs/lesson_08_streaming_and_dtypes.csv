@@ -1,0 +1,13 @@
+channel,status,lines,net_pkr
+app,cancelled,3487,236464838
+app,completed,43876,2965560971
+app,pending,1547,107831128
+app,refunded,1986,137781460
+online,cancelled,9427,641293288
+online,completed,115547,7821427047
+online,pending,3909,269391365
+online,refunded,5367,364189398
+store,cancelled,6678,450385946
+store,completed,81480,5483124702
+store,pending,2822,189365684
+store,refunded,3874,262576052

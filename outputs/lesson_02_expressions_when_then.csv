@@ -1,0 +1,5 @@
+status,lines,gross_pkr,discount_pkr,recognised_pkr,discounted_lines,share_of_recognised
+cancelled,19592,1377104660,48960588,0,5502,0.0
+completed,240903,16863041060,592928340,16270112720,67519,1.0
+pending,8278,587027670,20439493,0,2316,0.0
+refunded,11227,791780580,27233670,0,3175,0.0

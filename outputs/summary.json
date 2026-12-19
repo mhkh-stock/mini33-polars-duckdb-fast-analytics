@@ -1,0 +1,185 @@
+{
+  "headline": {
+    "business": "Kestrel & Pine Outfitters (fictional, SAMPLE)",
+    "seed": 33,
+    "raw_lines_incl_duplicates": 280840,
+    "unique_lines": 280000,
+    "duplicate_lines_planted": 840,
+    "distinct_orders": 154080,
+    "completed_lines": 240903,
+    "recognised_revenue_pkr": 16270112720,
+    "guest_lines_null_customer": 11279,
+    "null_promo_lines": 201488,
+    "null_payment_lines": 8325,
+    "lines_by_status": {
+      "cancelled": 19592,
+      "completed": 240903,
+      "pending": 8278,
+      "refunded": 11227
+    },
+    "parquet_bytes": 2849130,
+    "date_range_utc": [
+      "2023-01-01",
+      "2025-12-31"
+    ]
+  },
+  "lessons": {
+    "lesson_01_lazy_scan_pushdown": {
+      "title": "Lazy scan + predicate/projection pushdown",
+      "question": "Daily online recognised revenue, June 2025 (UTC dates)",
+      "concept": "scan_parquet lazy plan; SELECTION + PROJECT pushdown in explain()",
+      "rows": 30,
+      "sha256": "f768c6c5fc9dfd03c50c53612650c05ad7683ca368ac1dd5ba440efb408021c2",
+      "evidence": {
+        "plan_has_selection_pushdown": true,
+        "plan_project_line": [
+          "PROJECT 7/13 COLUMNS"
+        ],
+        "unoptimized_projects_all_columns": true
+      }
+    },
+    "lesson_02_expressions_when_then": {
+      "title": "Expressions + when/then revenue recognition",
+      "question": "Gross, discount and recognised revenue by order status",
+      "concept": "pl.when().then().otherwise(); expression reuse; horizontal logic",
+      "rows": 4,
+      "sha256": "b41727f8e933c49c5a6dedc9ab0e2a80130d68604257b2a0269bcefee14fcfac",
+      "evidence": {
+        "non_completed_recognised_pkr": 0
+      }
+    },
+    "lesson_03_group_by_monthly_channel": {
+      "title": "group_by: monthly revenue by channel",
+      "question": "Monthly recognised revenue / orders / avg line value by channel",
+      "concept": "group_by + agg; dt.truncate month; n_unique vs COUNT(DISTINCT)",
+      "rows": 108,
+      "sha256": "80d7ebc837cc34100dd4ac0c66b3f2dd7adeed46597b0378d0967583ed10f251",
+      "evidence": {
+        "months": 36,
+        "total_revenue_pkr": 16270112720
+      }
+    },
+    "lesson_04_dynamic_rolling_windows": {
+      "title": "group_by_dynamic + 7d/28d rolling revenue",
+      "question": "Daily 2025 recognised revenue with 7-day and 28-day rolling sums",
+      "concept": "group_by_dynamic(every='1d'); calendar spine; rolling_sum vs ROWS BETWEEN",
+      "rows": 365,
+      "sha256": "798456215f5a1b513252c2080e6898906ce31fe0437eae64ea1380a9587ecaac",
+      "evidence": {
+        "days": 365,
+        "zero_revenue_days": 0,
+        "first_full_28d_day": "2025-01-28"
+      }
+    },
+    "lesson_05_joins_asof_price_history": {
+      "title": "Dimension join + asof join (price in force)",
+      "question": "Charged vs list price variance by category, completed lines",
+      "concept": "join (many-to-one); join_asof / ASOF JOIN; NULL-key join trap",
+      "rows": 8,
+      "sha256": "e942f23a77ac758e09b170dc3155e608ac5306c533421c4626fd1dd4c0a218c3",
+      "evidence": {
+        "guest_checkout_lines_null_customer": 11279,
+        "unmatched_price_lines_total": 0
+      }
+    },
+    "lesson_06_window_over_rank_share": {
+      "title": "Window over(): top-3 products per category + share",
+      "question": "Top 3 products per category (2025) with share & cumulative share",
+      "concept": "rank/row_number over partition; sum().over(); cum_sum().over()",
+      "rows": 24,
+      "sha256": "481a5a38f8e26756a863b27c48f1ca748ca9335ed37d2f08a116e7d680bf8a21",
+      "evidence": {
+        "categories": 8,
+        "rows": 24
+      }
+    },
+    "lesson_07_pivot_unpivot": {
+      "title": "Pivot category x quarter + unpivot round trip",
+      "question": "2025 recognised revenue, category rows x quarter columns",
+      "concept": "pivot(on=, index=, values=); unpivot; round-trip hash proof",
+      "rows": 8,
+      "sha256": "d48f67db91618318225a100016cfee820663789401a2e22ef2149478a52f8fbb",
+      "evidence": {
+        "unpivot_round_trip_identical": true,
+        "wide_total_pkr": 5399942183
+      }
+    },
+    "lesson_08_streaming_and_dtypes": {
+      "title": "Streaming collect + categorical/narrow dtypes",
+      "question": "Revenue by channel x status: in-memory vs streaming vs DuckDB",
+      "concept": "collect(engine='streaming'); Categorical; estimated_size()",
+      "rows": 12,
+      "sha256": "8b2eb346ab3b37eeb8ce3b759049f1aa6311e26862135508c5762fffa68bb8fe",
+      "evidence": {
+        "streaming_identical_to_in_memory": true,
+        "frame_bytes_as_stored": 13866475,
+        "frame_bytes_utf8_int64": 19975818,
+        "rows": 280840,
+        "dtype_memory_ratio_x": 1.44
+      }
+    },
+    "lesson_09_string_date_timezone": {
+      "title": "String normalisation + UTC->Asia/Karachi dates",
+      "question": "Recognised revenue & discount by normalised promo code",
+      "concept": "str.strip_chars/upper; fill_null label; dt.convert_time_zone",
+      "rows": 5,
+      "sha256": "cae8859556b66ce53375cfc83ac08f1d600ef385a06d4f2abdc42dd2b4c1b0b4",
+      "evidence": {
+        "lines_where_utc_date_ne_pkt_date": 58853,
+        "null_promo_lines": 201488,
+        "raw_promo_spellings_incl_null_as_value": 10,
+        "normalised_promo_groups": 5
+      }
+    },
+    "lesson_10_arrow_interchange": {
+      "title": "Arrow interchange: Polars -> DuckDB -> Polars",
+      "question": "Top 10 customers by recognised revenue, with segment",
+      "concept": "to_arrow()/from_arrow(); DuckDB over a Polars frame; fidelity proof",
+      "rows": 10,
+      "sha256": "c3dd75c04c7b8e9d7b2182b76cf9e5931bc55dc1abac93be09901de5422f27e5",
+      "evidence": {
+        "guest_completed_lines_excluded": 9707,
+        "top_customer_revenue_pkr": 2318675
+      }
+    }
+  },
+  "benchmarks": [
+    {
+      "task": "A_filter_groupby_monthly_channel_incl_parquet_read",
+      "runs": 7,
+      "median_ms": {
+        "polars": 207.86,
+        "duckdb": 206.76,
+        "pandas": 453.82
+      },
+      "total_revenue_pkr_all_engines": 16270112720,
+      "fastest": "duckdb"
+    },
+    {
+      "task": "B_join_products_category_revenue_incl_parquet_read",
+      "runs": 7,
+      "median_ms": {
+        "polars": 111.28,
+        "duckdb": 109.74,
+        "pandas": 310.27
+      },
+      "total_revenue_pkr_all_engines": 16270112720,
+      "fastest": "duckdb"
+    },
+    {
+      "task": "C_window_top5_per_channel_in_memory",
+      "runs": 7,
+      "median_ms": {
+        "polars": 12.02,
+        "duckdb": 15.69,
+        "pandas": 27.99
+      },
+      "fastest": "polars"
+    }
+  ],
+  "versions": {
+    "polars": "2.2.0",
+    "duckdb": "2.0.1",
+    "pandas": "2.2.3"
+  }
+}
