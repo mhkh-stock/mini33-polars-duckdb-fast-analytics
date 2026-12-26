@@ -162,10 +162,16 @@ def main() -> int:
                   f"{h['duplicate_lines_planted']:,}", "SAMPLE",
                   "machine-dependent"]:
         check(f"README contains {token!r}", token in readme)
+    # Benchmark medians are machine-dependent: a rebuild regenerates
+    # summary.json and the guide with THIS machine's medians, while the
+    # README table is the shipped run's snapshot. Pin medians against
+    # the regenerated guide, never against the README, or the
+    # documented rebuild fails checks on every other machine.
+    guide = (OUT / "polars_duckdb_guide.md").read_text()
     for b in summary["benchmarks"]:
         for engine, ms in b["median_ms"].items():
-            check(f"benchmark {b['task'][:1]} {engine} median in README",
-                  str(ms) in readme)
+            check(f"benchmark {b['task'][:1]} {engine} median in guide",
+                  str(ms) in guide)
             check(f"benchmark {b['task'][:1]} {engine} median positive", ms > 0)
     req = (ROOT / "requirements.txt").read_text()
     check("requirements pin polars/duckdb versions used",

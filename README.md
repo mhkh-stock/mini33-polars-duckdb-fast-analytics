@@ -38,9 +38,13 @@ DuckDB one-time connection/view setup is excluded. Task C starts
 from in-memory frames. **These medians are machine-dependent** and
 move between runs on the same machine; at 280k rows Polars and
 DuckDB are effectively tied on A/B (DuckDB ahead by ~1% in this
-run — inside run-to-run noise, not a claim), and both are roughly
-2–3x faster than pandas on these three tasks. I do not claim a
-general speedup beyond what was measured here.
+run — inside run-to-run noise, not a claim), and in the shipped
+run below both are roughly 2–3x faster than pandas on these three
+tasks. I do not claim a general speedup beyond what was measured
+here. The table is that shipped run's snapshot: rebuilding
+(`python3 src/build.py`) regenerates `outputs/summary.json` and
+the guide with your machine's medians, which will differ — on a
+loaded machine even the task-C ordering can flip.
 
 | Task | Polars ms | DuckDB ms | pandas ms |
 |---|---|---|---|
